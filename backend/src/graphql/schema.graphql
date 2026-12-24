@@ -1,7 +1,200 @@
+# Generated from backend/src/modules/**/*.schema.graphql
+# Run `pnpm schema:sync` in backend/ after editing a module schema.
+
 type Query {
-  _empty: Boolean
+  health: String!
+  me: User
+  profile(username: String!): Profile
+  profiles: [Profile!]!
+  blogs(category: String, tag: String, search: String, authorId: ID, includeDrafts: Boolean): [Blog!]!
+  blog(idOrSlug: String!): Blog
+  featuredBlog: Blog
+  margins(blogId: ID!, filter: MarginFilter): [Margin!]!
+  myMargins: [Margin!]!
+  reviews(blogId: ID!): [Review!]!
 }
 
 type Mutation {
-  _empty: Boolean
+  register(input: RegisterInput!): AuthPayload!
+  login(input: LoginInput!): AuthPayload!
+  logout: Boolean!
+  updateProfile(input: UpdateProfileInput!): Profile!
+  createBlog(input: CreateBlogInput!): Blog!
+  updateBlog(id: ID!, input: UpdateBlogInput!): Blog!
+  deleteBlog(id: ID!): Boolean!
+  createMargin(input: CreateMarginInput!): Margin!
+  updateMargin(id: ID!, input: UpdateMarginInput!): Margin!
+  deleteMargin(id: ID!): Boolean!
+  createReview(input: CreateReviewInput!): Review!
+  updateReview(id: ID!, input: UpdateReviewInput!): Review!
+  deleteReview(id: ID!): Boolean!
+}
+
+type User {
+  id: ID!
+  email: String
+  profile: Profile
+  blogs: [Blog!]!
+  margins: [Margin!]!
+  reviews: [Review!]!
+  createdAt: String!
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+  username: String!
+  displayName: String!
+  bio: String
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Profile {
+  id: ID!
+  userId: ID!
+  username: String!
+  displayName: String!
+  bio: String
+  user: User!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input UpdateProfileInput {
+  displayName: String
+  username: String
+  bio: String
+}
+
+type Blog {
+  id: ID!
+  userId: ID!
+  title: String!
+  slug: String!
+  subtitle: String
+  category: String!
+  tags: [String!]!
+  published: Boolean!
+  readingTimeMinutes: Int!
+  author: Profile
+  user: User!
+  body: BlogBody
+  margins: [Margin!]!
+  reviews: [Review!]!
+  marginCount: Int!
+  reviewCount: Int!
+  averageRating: Float
+  createdAt: String!
+  updatedAt: String!
+}
+
+type BlogBody {
+  id: ID!
+  blogId: ID!
+  content: String!
+  citations: [Citation!]!
+  margins: [Margin!]!
+}
+
+input CreateBlogInput {
+  title: String!
+  subtitle: String
+  category: String
+  tags: [String!]
+  content: String!
+  published: Boolean
+}
+
+input UpdateBlogInput {
+  title: String
+  subtitle: String
+  category: String
+  tags: [String!]
+  content: String
+  published: Boolean
+}
+
+type Citation {
+  id: ID!
+  blogBodyId: ID!
+  text: String!
+  startOffset: Int
+  endOffset: Int
+  paragraphIndex: Int
+  margins: [Margin!]!
+  createdAt: String!
+}
+
+type Margin {
+  id: ID!
+  blogId: ID!
+  userId: ID!
+  blogBodyId: ID!
+  citationId: ID
+  title: String
+  content: String!
+  author: Profile
+  user: User!
+  blog: Blog!
+  citation: Citation
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CitationInput {
+  text: String!
+  startOffset: Int
+  endOffset: Int
+  paragraphIndex: Int
+}
+
+input CreateMarginInput {
+  blogId: ID!
+  title: String
+  content: String!
+  citationId: ID
+  citation: CitationInput
+}
+
+input UpdateMarginInput {
+  title: String
+  content: String!
+}
+
+enum MarginFilter {
+  ALL
+  MINE
+}
+
+type Review {
+  id: ID!
+  blogId: ID!
+  userId: ID!
+  rating: Int
+  content: String!
+  author: Profile
+  user: User!
+  blog: Blog!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CreateReviewInput {
+  blogId: ID!
+  rating: Int
+  content: String!
+}
+
+input UpdateReviewInput {
+  rating: Int
+  content: String!
 }

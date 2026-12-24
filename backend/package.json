@@ -10,6 +10,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "schema:sync": "tsx src/graphql/build-schema.ts",
     "test": "tsx --test src/**/*.test.ts"
   },
   "keywords": [],
