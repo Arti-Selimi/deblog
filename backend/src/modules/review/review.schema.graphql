@@ -1,0 +1,33 @@
+type Review {
+  id: ID!
+  blogId: ID!
+  userId: ID!
+  rating: Int
+  content: String!
+  author: Profile
+  user: User!
+  blog: Blog!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CreateReviewInput {
+  blogId: ID!
+  rating: Int
+  content: String!
+}
+
+input UpdateReviewInput {
+  rating: Int
+  content: String!
+}
+
+extend type Query {
+  reviews(blogId: ID!): [Review!]!
+}
+
+extend type Mutation {
+  createReview(input: CreateReviewInput!): Review!
+  updateReview(id: ID!, input: UpdateReviewInput!): Review!
+  deleteReview(id: ID!): Boolean!
+}

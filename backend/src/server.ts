@@ -1,25 +1,26 @@
-import Fastify from "fastify"
-import routes from "./modules/health/health.routes.ts"
-import registerGraphql from "./plugins/graphql.ts"
+import "dotenv/config";
+import { buildApp } from "./app.ts";
 
-export const app = Fastify({
-  logger: true
-})
-
-app.get('/', async function (request, reply) {
-  reply.send({hello: "world"})
-})
-
-app.register(routes)
+const port = Number(process.env.PORT ?? 8000);
+const host = process.env.HOST ?? "0.0.0.0";
 
 async function start() {
+  const app = await buildApp();
+
+  const shutdown = async () => {
+    await app.close();
+    process.exit(0);
+  };
+
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+
   try {
-    await registerGraphql(app)
-    app.listen({port: 8000})
+    await app.listen({ port, host });
   } catch (err) {
-    app.log.error(err)
-    process.exit(1)
+    app.log.error(err);
+    process.exit(1);
   }
 }
 
-start()
+start();

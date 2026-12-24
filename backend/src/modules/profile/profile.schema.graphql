@@ -1,0 +1,25 @@
+type Profile {
+  id: ID!
+  userId: ID!
+  username: String!
+  displayName: String!
+  bio: String
+  user: User!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input UpdateProfileInput {
+  displayName: String
+  username: String
+  bio: String
+}
+
+extend type Query {
+  profile(username: String!): Profile
+  profiles: [Profile!]!
+}
+
+extend type Mutation {
+  updateProfile(input: UpdateProfileInput!): Profile!
+}

@@ -1,0 +1,62 @@
+type Citation {
+  id: ID!
+  blogBodyId: ID!
+  text: String!
+  startOffset: Int
+  endOffset: Int
+  paragraphIndex: Int
+  margins: [Margin!]!
+  createdAt: String!
+}
+
+type Margin {
+  id: ID!
+  blogId: ID!
+  userId: ID!
+  blogBodyId: ID!
+  citationId: ID
+  title: String
+  content: String!
+  author: Profile
+  user: User!
+  blog: Blog!
+  citation: Citation
+  createdAt: String!
+  updatedAt: String!
+}
+
+input CitationInput {
+  text: String!
+  startOffset: Int
+  endOffset: Int
+  paragraphIndex: Int
+}
+
+input CreateMarginInput {
+  blogId: ID!
+  title: String
+  content: String!
+  citationId: ID
+  citation: CitationInput
+}
+
+input UpdateMarginInput {
+  title: String
+  content: String!
+}
+
+enum MarginFilter {
+  ALL
+  MINE
+}
+
+extend type Query {
+  margins(blogId: ID!, filter: MarginFilter): [Margin!]!
+  myMargins: [Margin!]!
+}
+
+extend type Mutation {
+  createMargin(input: CreateMarginInput!): Margin!
+  updateMargin(id: ID!, input: UpdateMarginInput!): Margin!
+  deleteMargin(id: ID!): Boolean!
+}
