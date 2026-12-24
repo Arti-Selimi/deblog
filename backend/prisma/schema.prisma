@@ -12,29 +12,8 @@ model User {
   email    String @unique
   password String
 
-  profiles Profile[]
-  blogs    Blog[]
-  margins  Margin[]
-  reviews  Review[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model Profile {
-  id     String @id @default(uuid())
-  userId String @unique
-
-  user User @relation(fields: [userId], references: [id])
-}
-
-model Blog {
-  id     String @id @default(uuid())
-  userId String
-  title  String
-
-  user    User      @relation(fields: [userId], references: [id])
-  body    BlogBody?
+  profile Profile?
+  blogs   Blog[]
   margins Margin[]
   reviews Review[]
 
@@ -42,12 +21,47 @@ model Blog {
   updatedAt DateTime @updatedAt
 }
 
+model Profile {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  username    String  @unique
+  displayName String
+  bio         String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Blog {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  slug      String   @unique
+  subtitle  String?
+  category  String   @default("Essay")
+  tags      String[] @default([])
+  published Boolean  @default(true)
+
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body    BlogBody?
+  margins Margin[]
+  reviews Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
 model BlogBody {
   id      String @id @default(uuid())
   blogId  String @unique
   content String
 
-  blog      Blog       @relation(fields: [blogId], references: [id])
+  blog      Blog       @relation(fields: [blogId], references: [id], onDelete: Cascade)
   margins   Margin[]
   citations Citation[]
 }
@@ -62,35 +76,48 @@ model Margin {
   title   String?
   content String
 
-  blog     Blog      @relation(fields: [blogId], references: [id])
-  user     User      @relation(fields: [userId], references: [id])
-  blogBody BlogBody  @relation(fields: [blogBodyId], references: [id])
-  citation Citation? @relation(fields: [citationId], references: [id])
+  blog     Blog      @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  blogBody BlogBody  @relation(fields: [blogBodyId], references: [id], onDelete: Cascade)
+  citation Citation? @relation(fields: [citationId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([blogId])
+  @@index([userId])
+  @@index([citationId])
 }
 
 model Review {
   id      String @id @default(uuid())
   blogId  String
   userId  String
+  rating  Int?
   content String
 
-  blog Blog @relation(fields: [blogId], references: [id])
-  user User @relation(fields: [userId], references: [id])
+  blog Blog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([blogId])
+  @@index([userId])
 }
 
 model Citation {
-  id         String @id @default(uuid())
-  blogBodyId String
-  text       String
+  id             String @id @default(uuid())
+  blogBodyId     String
+  text           String
+  startOffset    Int?
+  endOffset      Int?
+  paragraphIndex Int?
 
-  blogBody BlogBody @relation(fields: [blogBodyId], references: [id])
+  blogBody BlogBody @relation(fields: [blogBodyId], references: [id], onDelete: Cascade)
   margins  Margin[]
 
   createdAt DateTime @default(now())
+
+  @@index([blogBodyId])
 }

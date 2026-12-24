@@ -1,0 +1,65 @@
+type Blog {
+  id: ID!
+  userId: ID!
+  title: String!
+  slug: String!
+  subtitle: String
+  category: String!
+  tags: [String!]!
+  published: Boolean!
+  readingTimeMinutes: Int!
+  author: Profile
+  user: User!
+  body: BlogBody
+  margins: [Margin!]!
+  reviews: [Review!]!
+  marginCount: Int!
+  reviewCount: Int!
+  averageRating: Float
+  createdAt: String!
+  updatedAt: String!
+}
+
+type BlogBody {
+  id: ID!
+  blogId: ID!
+  content: String!
+  citations: [Citation!]!
+  margins: [Margin!]!
+}
+
+input CreateBlogInput {
+  title: String!
+  subtitle: String
+  category: String
+  tags: [String!]
+  content: String!
+  published: Boolean
+}
+
+input UpdateBlogInput {
+  title: String
+  subtitle: String
+  category: String
+  tags: [String!]
+  content: String
+  published: Boolean
+}
+
+extend type Query {
+  blogs(
+    category: String
+    tag: String
+    search: String
+    authorId: ID
+    includeDrafts: Boolean
+  ): [Blog!]!
+  blog(idOrSlug: String!): Blog
+  featuredBlog: Blog
+}
+
+extend type Mutation {
+  createBlog(input: CreateBlogInput!): Blog!
+  updateBlog(id: ID!, input: UpdateBlogInput!): Blog!
+  deleteBlog(id: ID!): Boolean!
+}
