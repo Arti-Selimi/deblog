@@ -1,0 +1,45 @@
+query FeaturedBlog {
+  featuredBlog {
+    ...BlogDetailFields
+  }
+}
+
+query Blog($idOrSlug: String!) {
+  blog(idOrSlug: $idOrSlug) {
+    ...BlogDetailFields
+  }
+}
+
+query Blogs(
+  $category: String
+  $tag: String
+  $search: String
+  $authorId: ID
+  $includeDrafts: Boolean
+) {
+  blogs(
+    category: $category
+    tag: $tag
+    search: $search
+    authorId: $authorId
+    includeDrafts: $includeDrafts
+  ) {
+    ...BlogSummaryFields
+  }
+}
+
+mutation CreateBlog($input: CreateBlogInput!) {
+  createBlog(input: $input) {
+    ...BlogDetailFields
+  }
+}
+
+mutation UpdateBlog($id: ID!, $input: UpdateBlogInput!) {
+  updateBlog(id: $id, input: $input) {
+    ...BlogDetailFields
+  }
+}
+
+mutation DeleteBlog($id: ID!) {
+  deleteBlog(id: $id)
+}

@@ -1,0 +1,34 @@
+query Profile($username: String!) {
+  profile(username: $username) {
+    ...ProfileFields
+    createdAt
+    user {
+      id
+      blogs {
+        ...BlogSummaryFields
+      }
+      margins {
+        ...MarginFields
+        blog {
+          id
+          slug
+          title
+          category
+        }
+      }
+    }
+  }
+}
+
+query Profiles {
+  profiles {
+    ...ProfileFields
+    createdAt
+  }
+}
+
+mutation UpdateProfile($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    ...ProfileFields
+  }
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Newsreader } from "next/font/google";
+import { ApolloWrapper } from "@/components/ApolloWrapper";
 import { AuthProvider } from "@/components/AuthContext";
 import "./globals.css";
 
@@ -28,7 +29,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${geistSans.variable} ${newsreader.variable}`}>
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <ApolloWrapper>
+          <AuthProvider>{children}</AuthProvider>
+        </ApolloWrapper>
       </body>
     </html>
   );

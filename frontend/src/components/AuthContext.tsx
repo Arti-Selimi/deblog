@@ -1,35 +1,29 @@
 "use client";
 
+import { useApolloClient } from "@apollo/client/react";
 import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
 } from "react";
-import { graphqlRequest, setStoredToken } from "@/lib/graphql";
 import {
-  LOGIN_MUTATION,
-  LOGOUT_MUTATION,
-  ME_QUERY,
-  REGISTER_MUTATION,
-} from "@/lib/queries";
-import type { AuthPayload, User } from "@/lib/types";
+  type MeQuery,
+  type RegisterInput,
+  useLoginMutation,
+  useLogoutMutation,
+  useMeQuery,
+  useRegisterMutation,
+} from "@/gql/graphql";
+import { setStoredToken } from "@/lib/apollo";
 
-interface RegisterParams {
-  email: string;
-  password: string;
-  username: string;
-  displayName: string;
-  bio?: string;
-}
+export type AuthUser = NonNullable<MeQuery["me"]>;
 
 interface AuthContextValue {
-  user: User | null;
+  user: AuthUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
-  register: (params: RegisterParams) => Promise<User>;
+  login: (email: string, password: string) => Promise<AuthUser>;
+  register: (input: RegisterInput) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refreshMe: () => Promise<void>;
 }
@@ -37,56 +31,77 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const client = useApolloClient();
+  const { data, loading, refetch } = useMeQuery({
+    fetchPolicy: "network-only",
+    errorPolicy: "ignore",
+  });
+
+  const [loginMutation] = useLoginMutation();
+  const [registerMutation] = useRegisterMutation();
+  const [logoutMutation] = useLogoutMutation();
 
   const refreshMe = useCallback(async () => {
     try {
-      const data = await graphqlRequest<{ me: User | null }>(ME_QUERY);
-      setUser(data.me);
+      await refetch();
     } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
+      // ignore unauthenticated / offline errors
     }
-  }, []);
+  }, [refetch]);
 
-  useEffect(() => {
-    refreshMe();
-  }, [refreshMe]);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const result = await loginMutation({
+        variables: { input: { email, password } },
+      });
+      const payload = result.data?.login;
+      if (!payload) {
+        throw new Error("Login failed.");
+      }
+      setStoredToken(payload.token);
+      await refetch();
+      return payload.user;
+    },
+    [loginMutation, refetch],
+  );
 
-  const login = useCallback(async (email: string, password: string) => {
-    const data = await graphqlRequest<{ login: AuthPayload }>(LOGIN_MUTATION, {
-      input: { email, password },
-    });
-    setStoredToken(data.login.token);
-    setUser(data.login.user);
-    return data.login.user;
-  }, []);
-
-  const register = useCallback(async (params: RegisterParams) => {
-    const data = await graphqlRequest<{ register: AuthPayload }>(
-      REGISTER_MUTATION,
-      { input: params },
-    );
-    setStoredToken(data.register.token);
-    setUser(data.register.user);
-    return data.register.user;
-  }, []);
+  const register = useCallback(
+    async (input: RegisterInput) => {
+      const result = await registerMutation({
+        variables: { input },
+      });
+      const payload = result.data?.register;
+      if (!payload) {
+        throw new Error("Registration failed.");
+      }
+      setStoredToken(payload.token);
+      await refetch();
+      return payload.user;
+    },
+    [registerMutation, refetch],
+  );
 
   const logout = useCallback(async () => {
     try {
-      await graphqlRequest<{ logout: boolean }>(LOGOUT_MUTATION);
+      await logoutMutation();
     } catch {
       // still clear client state
     }
     setStoredToken(null);
-    setUser(null);
-  }, []);
+    await client.clearStore();
+    await refetch();
+  }, [client, logoutMutation, refetch]);
 
-  const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshMe }),
-    [user, loading, login, register, logout, refreshMe],
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user: data?.me ?? null,
+      loading,
+      login,
+      register,
+      logout,
+      refreshMe,
+    }),
+    [data?.me, loading, login, register, logout, refreshMe],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

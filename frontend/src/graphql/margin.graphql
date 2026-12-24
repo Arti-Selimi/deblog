@@ -1,0 +1,36 @@
+query Margins($blogId: ID!, $filter: MarginFilter) {
+  margins(blogId: $blogId, filter: $filter) {
+    ...MarginFields
+  }
+}
+
+query MyMargins {
+  myMargins {
+    ...MarginFields
+    blog {
+      id
+      slug
+      title
+      category
+      author {
+        ...ProfileFields
+      }
+    }
+  }
+}
+
+mutation CreateMargin($input: CreateMarginInput!) {
+  createMargin(input: $input) {
+    ...MarginFields
+  }
+}
+
+mutation UpdateMargin($id: ID!, $input: UpdateMarginInput!) {
+  updateMargin(id: $id, input: $input) {
+    ...MarginFields
+  }
+}
+
+mutation DeleteMargin($id: ID!) {
+  deleteMargin(id: $id)
+}

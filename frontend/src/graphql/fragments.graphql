@@ -1,0 +1,86 @@
+fragment ProfileFields on Profile {
+  id
+  userId
+  username
+  displayName
+  bio
+}
+
+fragment BlogSummaryFields on Blog {
+  id
+  userId
+  title
+  slug
+  subtitle
+  category
+  tags
+  published
+  readingTimeMinutes
+  marginCount
+  reviewCount
+  averageRating
+  createdAt
+  updatedAt
+  author {
+    ...ProfileFields
+  }
+}
+
+fragment CitationFields on Citation {
+  id
+  blogBodyId
+  text
+  startOffset
+  endOffset
+  paragraphIndex
+  createdAt
+}
+
+fragment MarginFields on Margin {
+  id
+  blogId
+  userId
+  blogBodyId
+  citationId
+  title
+  content
+  createdAt
+  updatedAt
+  author {
+    ...ProfileFields
+  }
+  citation {
+    ...CitationFields
+  }
+}
+
+fragment ReviewFields on Review {
+  id
+  blogId
+  userId
+  rating
+  content
+  createdAt
+  updatedAt
+  author {
+    ...ProfileFields
+  }
+}
+
+fragment BlogDetailFields on Blog {
+  ...BlogSummaryFields
+  body {
+    id
+    blogId
+    content
+    citations {
+      ...CitationFields
+    }
+  }
+  margins {
+    ...MarginFields
+  }
+  reviews {
+    ...ReviewFields
+  }
+}

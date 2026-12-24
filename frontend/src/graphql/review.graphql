@@ -1,0 +1,21 @@
+query Reviews($blogId: ID!) {
+  reviews(blogId: $blogId) {
+    ...ReviewFields
+  }
+}
+
+mutation CreateReview($input: CreateReviewInput!) {
+  createReview(input: $input) {
+    ...ReviewFields
+  }
+}
+
+mutation UpdateReview($id: ID!, $input: UpdateReviewInput!) {
+  updateReview(id: $id, input: $input) {
+    ...ReviewFields
+  }
+}
+
+mutation DeleteReview($id: ID!) {
+  deleteReview(id: $id)
+}
