@@ -4,9 +4,17 @@ const config: CodegenConfig = {
   schema: "../backend/src/graphql/schema.graphql",
   documents: ["src/graphql/**/*.graphql"],
   generates: {
-    "./src/gql/graphql.ts": {
+    "./src/gql/schema.ts": {
+      plugins: ["typescript"],
+      config: {
+        useTypeImports: true,
+        scalars: {
+          ID: "string",
+        },
+      },
+    },
+    "./src/gql/operations.ts": {
       plugins: [
-        "typescript",
         "typescript-operations",
         "typescript-react-apollo",
       ],
@@ -17,9 +25,7 @@ const config: CodegenConfig = {
         withComponent: false,
         apolloReactCommonImportFrom: "@apollo/client/react",
         apolloReactHooksImportFrom: "@apollo/client/react",
-        scalars: {
-          ID: "string",
-        },
+        importSchemaTypesFrom: "./schema",
       },
     },
   },

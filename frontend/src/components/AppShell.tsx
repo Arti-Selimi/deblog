@@ -74,7 +74,7 @@ export function AppShell({ children, sidebar }: AppShellProps) {
           href={user ? "/profile" : "/login"}
           className={styles.profileButton}
           aria-label={user ? "Your account" : "Sign in"}
-          title={user ? user.profile?.displayName ?? user.email : "Sign in"}
+          title={user && user.profile ? user.profile.displayName ?? user.email : "Sign in"}
         >
           {initial ?? "→"}
         </Link>
